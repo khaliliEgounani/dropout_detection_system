@@ -1,0 +1,2 @@
+# This directory stores trained ML models
+# Models are shared between model-service and other services

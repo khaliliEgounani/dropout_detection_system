@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pandas
+numpy
+shap
+matplotlib
+requests
+pydantic
+scikit-learn
+python-multipart

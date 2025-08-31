@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'data-service'
+    static_configs:
+      - targets: ['data-service:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'model-service'
+    static_configs:
+      - targets: ['model-service:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'alert-service'
+    static_configs:
+      - targets: ['alert-service:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'preprocess-service'
+    static_configs:
+      - targets: ['preprocess-service:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'shap-service'
+    static_configs:
+      - targets: ['shap-service:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:8000']
+    metrics_path: '/metrics'

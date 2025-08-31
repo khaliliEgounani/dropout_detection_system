@@ -1,0 +1,85 @@
+# Environnements virtuels Python
+venv/
+.venv/
+env/
+.env/
+
+# Fichiers de cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Fichiers de données temporaires
+*.csv
+*.xlsx
+*.xls
+*.db
+*.sqlite
+
+# Fichiers de logs
+*.log
+logs/
+
+# Fichiers de configuration locale
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Fichiers de déploiement
+deploy.*
+*.bat
+*.sh
+
+# Fichiers de test
+test_*.py
+test_*.html
+test_*.ps1
+test_*.sh
+
+# Documentation temporaire
+*_SUMMARY.md
+*_GUIDE.md
+*_CHARGES.md
+cahier_charges.md
+
+# Fichiers de référence
+*.pdf
+*.docx
+
+# Fichiers de développement
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers Docker temporaires
+.dockerignore
+
+# Fichiers de sauvegarde
+*.bak
+*.backup
+*.old

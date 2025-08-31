@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Détection d'Abandon Scolaire - React Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .sidebar {
+            background: var(--primary-gradient);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-soft);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar.collapsed .nav-text,
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            transform: translateX(-20px);
+            display: none;
+        }
+
+        .content {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content.expanded {
+            margin-left: 70px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .nav-item {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                z-index: 1000;
+                left: -280px;
+                width: 280px;
+            }
+            
+            .sidebar.active {
+                left: 0;
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+            }
+            
+            .content {
+                margin-left: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Simple StatCard component for demo
+        const StatCard = ({ icon, title, value, color, delay = 0 }) => {
+            const colorClasses = {
+                blue: 'bg-blue-100 text-blue-600',
+                red: 'bg-red-100 text-red-600',
+                green: 'bg-green-100 text-green-600',
+                yellow: 'bg-yellow-100 text-yellow-600'
+            };
+
+            const textColorClasses = {
+                blue: 'gradient-text',
+                red: 'text-red-600',
+                green: 'text-green-600',
+                yellow: 'text-yellow-600'
+            };
+
+            return (
+                <div className="glass-card stat-card rounded-xl p-6 fade-in" style={{ animationDelay: `${delay}s` }}>
+                    <div className="flex items-center">
+                        <div className={`p-3 rounded-full ${colorClasses[color]} mr-4`}>
+                            <i className={`${icon} text-xl`}></i>
+                        </div>
+                        <div>
+                            <p className="text-sm text-gray-500">{title}</p>
+                            <h3 className={`text-2xl font-bold ${textColorClasses[color]}`}>{value}</h3>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Simple App component for demo
+        const App = () => {
+            const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+            const [sidebarActive, setSidebarActive] = useState(false);
+            const [isMobile, setIsMobile] = useState(false);
+
+            useEffect(() => {
+                const checkScreenSize = () => {
+                    const mobile = window.innerWidth <= 768;
+                    setIsMobile(mobile);
+                };
+
+                checkScreenSize();
+                window.addEventListener('resize', checkScreenSize);
+                return () => window.removeEventListener('resize', checkScreenSize);
+            }, []);
+
+            const toggleSidebar = () => {
+                if (isMobile) {
+                    setSidebarActive(!sidebarActive);
+                } else {
+                    setSidebarCollapsed(!sidebarCollapsed);
+                }
+            };
+
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    {/* Sidebar */}
+                    <div className={`sidebar text-white w-64 flex-shrink-0 flex-col ${sidebarCollapsed ? 'collapsed' : ''} ${sidebarActive ? 'active' : ''}`}>
+                        <div className="flex items-center justify-between p-4 border-b border-indigo-700">
+                            <div className="flex items-center">
+                                <i className="fas fa-graduation-cap text-2xl mr-3"></i>
+                                <span className="logo-text text-xl font-bold">EduTrack</span>
+                            </div>
+                            <button className="text-white focus:outline-none" onClick={toggleSidebar}>
+                                <i className="fas fa-bars"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="flex-1 overflow-y-auto">
+                            <nav className="mt-6">
+                                <div className="px-4 py-3 bg-indigo-900">
+                                    <span className="text-sm font-semibold text-indigo-300">MENU PRINCIPAL</span>
+                                </div>
+                                
+                                <a href="#" className="nav-item flex items-center px-4 py-3 text-white">
+                                    <i className="fas fa-tachometer-alt mr-3"></i>
+                                    <span className="nav-text">Tableau de bord</span>
+                                </a>
+                                
+                                <a href="#" className="nav-item flex items-center px-4 py-3 text-white">
+                                    <i className="fas fa-users mr-3"></i>
+                                    <span className="nav-text">Élèves</span>
+                                </a>
+                                
+                                <a href="#" className="nav-item flex items-center px-4 py-3 text-white">
+                                    <i className="fas fa-chart-line mr-3"></i>
+                                    <span className="nav-text">Statistiques</span>
+                                </a>
+                                
+                                <a href="#" className="nav-item flex items-center px-4 py-3 text-white">
+                                    <i className="fas fa-exclamation-triangle mr-3"></i>
+                                    <span className="nav-text">Alertes</span>
+                                </a>
+                            </nav>
+                        </div>
+                        
+                        <div className="p-4 border-t border-indigo-700">
+                            <div className="flex items-center">
+                                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Profile" className="w-10 h-10 rounded-full" />
+                                <div className="ml-3">
+                                    <p className="text-sm font-medium">Marie Dupont</p>
+                                    <p className="text-xs text-indigo-300">Administrateur</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Main Content */}
+                    <div className={`content flex-1 overflow-auto ${sidebarCollapsed && !isMobile ? 'expanded' : ''}`}>
+                        {/* Header */}
+                        <header className="header-glass shadow-sm">
+                            <div className="flex items-center justify-between px-6 py-4">
+                                <div className="flex items-center">
+                                    <button className={`mr-4 text-gray-600 focus:outline-none ${isMobile ? 'block' : 'hidden'}`} onClick={toggleSidebar}>
+                                        <i className="fas fa-bars text-xl"></i>
+                                    </button>
+                                    <h1 className="text-xl font-semibold gradient-text">Tableau de bord</h1>
+                                </div>
+                                
+                                <div className="flex items-center space-x-4">
+                                    <div className="relative">
+                                        <button className="text-gray-600 focus:outline-none hover:text-blue-600 transition-colors">
+                                            <i className="fas fa-bell text-xl"></i>
+                                            <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+                                        </button>
+                                    </div>
+                                    <div className="relative">
+                                        <button className="text-gray-600 focus:outline-none hover:text-blue-600 transition-colors">
+                                            <i className="fas fa-envelope text-xl"></i>
+                                            <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+                        
+                        {/* Dashboard Content */}
+                        <main className="p-6">
+                            {/* Stats Cards */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                                <StatCard icon="fas fa-users" title="Élèves inscrits" value="1,254" color="blue" delay={0} />
+                                <StatCard icon="fas fa-exclamation-triangle" title="Risque d'abandon" value="87" color="red" delay={0.1} />
+                                <StatCard icon="fas fa-check-circle" title="Interventions réussies" value="42" color="green" delay={0.2} />
+                                <StatCard icon="fas fa-chart-line" title="Taux d'abandon" value="6.8%" color="yellow" delay={0.3} />
+                            </div>
+                            
+                            {/* Demo message */}
+                            <div className="glass-card rounded-xl p-8 text-center fade-in" style={{ animationDelay: '0.4s' }}>
+                                <h2 className="text-2xl font-bold gradient-text mb-4">🎉 React Components Successfully Created!</h2>
+                                <p className="text-gray-600 mb-4">
+                                    Votre application React est maintenant structurée en composants modulaires et réutilisables.
+                                </p>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                                    <div>
+                                        <h3 className="font-semibold text-gray-800 mb-2">✅ Composants créés :</h3>
+                                        <ul className="text-sm text-gray-600 space-y-1">
+                                            <li>• App.js (composant principal)</li>
+                                            <li>• Sidebar.js (navigation)</li>
+                                            <li>• Header.js (en-tête)</li>
+                                            <li>• Dashboard.js (tableau de bord)</li>
+                                            <li>• StatCard.js (cartes statistiques)</li>
+                                            <li>• ChartCard.js (graphiques)</li>
+                                            <li>• AlertsCard.js (alertes)</li>
+                                            <li>• StudentsTable.js (tableau élèves)</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold text-gray-800 mb-2">🚀 Fonctionnalités :</h3>
+                                        <ul className="text-sm text-gray-600 space-y-1">
+                                            <li>• Design responsive</li>
+                                            <li>• Sidebar collapsible</li>
+                                            <li>• Animations fluides</li>
+                                            <li>• Composants réutilisables</li>
+                                            <li>• Structure modulaire</li>
+                                            <li>• Intégration Chart.js</li>
+                                            <li>• Styles glass morphism</li>
+                                            <li>• Support mobile</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                                    <p className="text-sm text-blue-800">
+                                        <strong>Pour démarrer :</strong> Installez Node.js et npm, puis exécutez <code className="bg-blue-100 px-2 py-1 rounded">npm install && npm start</code>
+                                    </p>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
